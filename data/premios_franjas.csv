@@ -1,0 +1,4 @@
+﻿Nombre,Descripción,Stock,Tipo Franja,Día/Fecha,Hora Inicio,Hora Fin
+Camiseta Corona,Camiseta talla M,100,weekly,lunes,10:00,14:00
+Gorra Premium,Gorra ajustable,50,specific_date,2026-03-15,18:00,22:00
+Premio Diario,Descuento 10%,1000,daily,,09:00,17:00

@@ -1,0 +1,19 @@
+.help-tabs-nav {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  list-style: none;
+  padding: 0;
+}
+.help-tabs-nav li {
+  padding: 8px 12px;
+  background: #f1f1f1;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.help-tabs-nav li.active {
+  background: #0074bd;
+  color: #fff;
+}
+.help-tabs-content .tab { display: none; }
+.help-tabs-content .tab.active { display: block; }

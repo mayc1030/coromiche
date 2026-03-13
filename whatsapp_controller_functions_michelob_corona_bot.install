@@ -1,0 +1,1431 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall for Michelob Corona Bot module.
+ */
+
+use Drupal\Core\Database\Database;
+
+/**
+ * Implements hook_install().
+ */
+function whatsapp_controller_functions_michelob_corona_bot_install()
+{
+  include __DIR__ . '/src/Migrations/trivia.php';
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function whatsapp_controller_functions_michelob_corona_bot_uninstall()
+{
+  \Drupal::database()->schema()->dropTable('whatsapp_controller_functions_michelob_corona_bot_user');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_code');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_code_registry');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_city');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_postal_code');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_coverage');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_postal_code_coverage');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_limits_user');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_trivia');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_prize');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_prize_slot');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_prize_postal_code');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_winner');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_zendesk_conversation');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_region');
+  \Drupal::database()->schema()->dropTable('michelob_corona_bot_postal_code_region');
+}
+
+/**
+ * Implements hook_schema().
+ */
+function whatsapp_controller_functions_michelob_corona_bot_schema()
+{
+  $schema['whatsapp_controller_functions_michelob_corona_bot_user'] = [
+    'description' => 'Usuarios del chatbot Michelob Corona. Registro en 2 pasos.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+        'description' => 'Primary Key.',
+      ],
+      'phone' => [
+        'type' => 'varchar',
+        'length' => 15,
+        'not null' => TRUE,
+        'description' => 'Número de teléfono (identificador).',
+      ],
+      'birthdate' => [
+        'type' => 'varchar',
+        'length' => 10,
+        'not null' => FALSE,
+        'description' => 'Fecha de nacimiento (paso 1).',
+      ],
+      'postal_code' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => FALSE,
+        'description' => 'Código postal (paso 1).',
+      ],
+      'city' => [
+        'type' => 'varchar',
+        'length' => 100,
+        'not null' => FALSE,
+        'description' => 'Ciudad (paso 1).',
+      ],
+      'legales_1' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Aceptación legal 1 (check).',
+      ],
+      'legales_2' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Aceptación legal 2 (check).',
+      ],
+      'contact' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Acepta contactabilidad (paso 1).',
+      ],
+      'origin_record' => [
+        'type' => 'varchar',
+        'length' => 100,
+        'not null' => TRUE,
+        'description' => 'Origen del registro (whatsapp, tada).',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+        'description' => 'Fecha de creación.',
+      ],
+      'updated_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+        'description' => 'Fecha de actualización.',
+      ],
+      'info_completed' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => '1 si completó paso 2 (nombre, apellido, correo, género).',
+      ],
+      'name' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => FALSE,
+        'description' => 'Nombre (paso 2).',
+      ],
+      'lastname' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => FALSE,
+        'description' => 'Apellido (paso 2).',
+      ],
+      'email' => [
+        'type' => 'varchar',
+        'length' => 256,
+        'not null' => FALSE,
+        'description' => 'Correo (paso 2).',
+      ],
+      'gender' => [
+        'type' => 'varchar',
+        'length' => 16,
+        'not null' => FALSE,
+        'description' => 'Género (paso 2).',
+      ],
+      'is_blocked' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => '1 si el usuario está bloqueado, 0 si está activo.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'phone' => ['phone'],
+    ],
+    'indexes' => [
+      'phone_idx' => ['phone'],
+      'info_completa_idx' => ['info_completed'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_code'] = [
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+        'description' => 'Primary Key: Unique record ID.',
+      ],
+      'code' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+      ],
+      'status' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => '0: No usado, 1: Usado',
+      ],
+      'activated' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 1,
+        'description' => '0: No activado, 1: Activado',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+      ],
+      'updated_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'code' => ['code'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_code_registry'] = [
+    'description' => 'Registro de códigos usados por usuarios',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+      ],
+      'code_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'description' => 'ID del código en michelob_corona_bot_code',
+      ],
+      'code' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+      ],
+      'user_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+      'trivia_status' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => '0: Trivia pendiente, 1: Trivia asignada, 2: Trivia respondida',
+      ],
+      'trivia_assigned_at' => [
+        'mysql_type' => 'timestamp NULL DEFAULT NULL',
+        'not null' => FALSE,
+        'description' => 'Fecha en que se asignó la trivia al usuario',
+      ],
+      'trivia_answered_at' => [
+        'mysql_type' => 'timestamp NULL DEFAULT NULL',
+        'not null' => FALSE,
+        'description' => 'Fecha en que el usuario respondió la trivia',
+      ],
+      'trivia_json' => [
+        'type' => 'text',
+        'size' => 'medium',
+        'not null' => FALSE,
+        'description' => 'JSON de la trivia asignada (pregunta + respuestas)',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'user_id' => ['user_id'],
+      'code_id' => ['code_id'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_city'] = [
+    'description' => 'Tabla de ciudades',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'name' => [
+        'type' => 'varchar',
+        'length' => 150,
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'city_name_unique' => ['name'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_postal_code'] = [
+    'description' => 'Tabla de códigos postales',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'postal_code' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => TRUE,
+      ],
+      'city_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'postal_code_unique' => ['postal_code'],
+    ],
+    'indexes' => [
+      'city_id_index' => ['city_id'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_coverage'] = [
+    'description' => 'Tabla de tipos de cobertura',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'name' => [
+        'type' => 'varchar',
+        'length' => 100,
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'coverage_name_unique' => ['name'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_postal_code_coverage'] = [
+    'description' => 'Relación entre códigos postales y coberturas',
+    'fields' => [
+      'postal_code_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'coverage_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['postal_code_id', 'coverage_id'],
+    'indexes' => [
+      'postal_code_index' => ['postal_code_id'],
+      'coverage_index' => ['coverage_id'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_limits_user'] = [
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+        'description' => 'Primary Key: Unique record ID.',
+      ],
+      'user_id' => [
+        'type' => 'int',
+        'length' => 11,
+        'not null' => TRUE,
+      ],
+      'limit_codes' => [
+        'type' => 'int',
+        'length' => 11,
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'limit_wins' => [
+        'type' => 'int',
+        'length' => 11,
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'failed_attempts' => [
+        'type' => 'int',
+        'length' => 11,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Contador de intentos de códigos erróneos',
+      ],
+      'limit_date' => [
+        'type' => 'varchar',
+        'length' => 10,
+        'not null' => TRUE,
+        'description' => 'Fecha del registro de límites (YYYY-MM-DD). Un registro por usuario por día.',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+      ],
+      'updated_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'user_date' => ['user_id', 'limit_date'],
+    ],
+    'indexes' => [
+      'id' => ['id'],
+      'user_id' => ['user_id'],
+      'limit_date' => ['limit_date'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_trivia'] = [
+    'description' => 'trivia por usuario',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+      ],
+      'user_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+      'trivia_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'description' => 'ID del node trivia',
+      ],
+      'question_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'description' => 'ID del paragraph pregunta',
+      ],
+      'answer_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'description' => 'ID del paragraph respuesta',
+      ],
+      'is_correct' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+      ],
+      'code_registry_id' => [
+        'type' => 'int',
+        'not null' => FALSE,
+        'description' => 'ID del registro en michelob_corona_bot_code_registry',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'user_id' => ['user_id'],
+      'trivia_id' => ['trivia_id'],
+      'code_registry_id' => ['code_registry_id'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_prize'] = [
+    'description' => 'Premios del chatbot Michelob Corona con inventario',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+        'description' => 'Primary Key.',
+      ],
+      'name' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'description' => 'Nombre del premio.',
+      ],
+      'description' => [
+        'type' => 'text',
+        'not null' => FALSE,
+        'description' => 'Descripción del premio.',
+      ],
+      'stock' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Cantidad total de stock.',
+      ],
+      'stock_available' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Cantidad disponible actual.',
+      ],
+      'active' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 1,
+        'description' => 'Estado: 1 = activo, 0 = inactivo.',
+      ],
+      'max_wins_per_user' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 1,
+        'description' => 'Máximo de veces que un usuario puede ganar este premio.',
+      ],
+      'prize_type' => [
+        'type' => 'varchar',
+        'length' => 100,
+        'not null' => FALSE,
+        'default' => '',
+        'description' => 'Tipo/categoría del premio.',
+      ],
+      'prize_category' => [
+        'type' => 'varchar',
+        'length' => 50,
+        'not null' => FALSE,
+        'default' => '',
+        'description' => 'Categoría específica (TADA, MODELORAMA, OXXO) para premios DEFAULT.',
+      ],
+      'bot_display_text' => [
+        'type' => 'text',
+        'not null' => FALSE,
+        'description' => 'Texto para mostrar en el bot.',
+      ],
+      'postal_code_mode' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => TRUE,
+        'default' => 'all',
+        'description' => 'Modo de códigos postales: all = todos, specific = solo los seleccionados.',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+        'description' => 'Fecha de creación.',
+      ],
+      'updated_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+        'description' => 'Fecha de actualización.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'active' => ['active'],
+      'name' => ['name'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_prize_slot'] = [
+    'description' => 'Franjas horarias de premios (con soporte de recurrencia)',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+        'description' => 'Primary Key.',
+      ],
+      'prize_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'description' => 'ID del premio (FK).',
+      ],
+      'day_of_week' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => FALSE,
+        'description' => 'Día de la semana (lunes, martes, etc.) - NULL para fecha específica.',
+      ],
+      'specific_date' => [
+        'type' => 'varchar',
+        'length' => 10,
+        'not null' => FALSE,
+        'description' => 'Fecha específica (YYYY-MM-DD) - NULL para recurrente.',
+      ],
+      'start_time' => [
+        'type' => 'varchar',
+        'length' => 8,
+        'not null' => TRUE,
+        'description' => 'Hora de inicio (HH:MM:SS).',
+      ],
+      'end_time' => [
+        'type' => 'varchar',
+        'length' => 8,
+        'not null' => TRUE,
+        'description' => 'Hora de fin (HH:MM:SS).',
+      ],
+      'recurrence_type' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => TRUE,
+        'default' => 'specific_date',
+        'description' => "Tipo: 'daily', 'weekly', 'specific_date'.",
+      ],
+      'active' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 1,
+        'description' => 'Estado de la franja: 1 = activa, 0 = inactiva.',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+        'description' => 'Fecha de creación.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'prize_id' => ['prize_id'],
+      'recurrence_type' => ['recurrence_type'],
+      'active' => ['active'],
+      'day_of_week' => ['day_of_week'],
+      'specific_date' => ['specific_date'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_prize_postal_code'] = [
+    'description' => 'Relación N:N entre premios y códigos postales',
+    'fields' => [
+      'prize_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'description' => 'ID del premio (FK).',
+      ],
+      'postal_code_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'ID del código postal (FK).',
+      ],
+    ],
+    'primary key' => ['prize_id', 'postal_code_id'],
+    'indexes' => [
+      'prize_id_index' => ['prize_id'],
+      'postal_code_id_index' => ['postal_code_id'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_winner'] = [
+    'description' => 'Registro de ganadores de premios',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+      ],
+      'user_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+      'prize_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'description' => 'ID del premio que ganó',
+      ],
+      'prize_name' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => FALSE,
+        'description' => 'Nombre del premio',
+      ],
+      'prize_type' => [
+        'type' => 'varchar',
+        'length' => 100,
+        'not null' => FALSE,
+        'description' => 'Tipo del premio',
+      ],
+      'code_registry_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'description' => 'ID de la participación/código (FK michelob_corona_bot_code_registry)',
+      ],
+      'status' => [
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Estado del premio: 0=Asignado, 1=Redimido, 2=Vencido',
+      ],
+      'expires_at' => [
+        'mysql_type' => 'timestamp NULL DEFAULT NULL',
+        'not null' => FALSE,
+        'description' => 'Fecha y hora en que expira el premio',
+      ],
+      'redeemed_at' => [
+        'mysql_type' => 'timestamp NULL DEFAULT NULL',
+        'not null' => FALSE,
+        'description' => 'Fecha y hora en que se redimió el premio',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'user_id' => ['user_id'],
+      'prize_id' => ['prize_id'],
+      'code_registry_id' => ['code_registry_id'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_zendesk_conversation'] = [
+    'description' => 'Conversaciones escaladas a Zendesk desde el chatbot',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'not null' => TRUE,
+        'description' => 'Primary Key.',
+      ],
+      'user_id' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'description' => 'ID del usuario en la tabla de usuarios del bot.',
+      ],
+      'phone' => [
+        'type' => 'varchar',
+        'length' => 15,
+        'not null' => TRUE,
+        'description' => 'Número de teléfono del usuario.',
+      ],
+      'zendesk_ticket_id' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+        'description' => 'ID del ticket en Zendesk.',
+      ],
+      'bot_type' => [
+        'type' => 'varchar',
+        'length' => 50,
+        'not null' => TRUE,
+        'default' => 'main',
+        'description' => 'Identificador del bot (main, etc.) para enviar la respuesta por el canal correcto.',
+      ],
+      'status' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => TRUE,
+        'default' => 'open',
+        'description' => 'Estado del ticket: open, pending, closed.',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+        'description' => 'Fecha de creación.',
+      ],
+      'updated_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+        'description' => 'Fecha de última actualización.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'zendesk_ticket_id' => ['zendesk_ticket_id'],
+    ],
+    'indexes' => [
+      'phone_idx' => ['phone'],
+      'status_idx' => ['status'],
+      'user_id_idx' => ['user_id'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_stores'] = [
+    'description' => 'Stores for Modelorama and Oxxo.',
+    'fields' => [
+      'store_id' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+        'description' => 'Primary Key: Store ID.',
+      ],
+      'name' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'description' => 'Store Name.',
+      ],
+      'channel' => [
+        'type' => 'varchar',
+        'length' => 50,
+        'not null' => TRUE,
+        'description' => 'Store Channel (e.g., modelorama, oxxo).',
+      ],
+      'address' => [
+        'type' => 'text',
+        'not null' => FALSE,
+        'description' => 'Store Address.',
+      ],
+      'lat' => [
+        'type' => 'float',
+        'size' => 'big',
+        'not null' => TRUE,
+        'description' => 'Latitude.',
+      ],
+      'lng' => [
+        'type' => 'float',
+        'size' => 'big',
+        'not null' => TRUE,
+        'description' => 'Longitude.',
+      ],
+      'created_at' => [
+        'mysql_type' => 'timestamp DEFAULT CURRENT_TIMESTAMP',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['store_id'],
+    'indexes' => [
+      'channel' => ['channel'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_region'] = [
+    'description' => 'Catálogo de regiones comerciales',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'name' => [
+        'type' => 'varchar',
+        'length' => 100,
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'region_name_unique' => ['name'],
+    ],
+  ];
+
+  $schema['michelob_corona_bot_postal_code_region'] = [
+    'description' => 'Relación entre códigos postales y regiones',
+    'fields' => [
+      'postal_code_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'region_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['postal_code_id', 'region_id'],
+    'indexes' => [
+      'postal_code_index' => ['postal_code_id'],
+      'region_index' => ['region_id'],
+    ],
+  ];
+
+  return $schema;
+}
+
+/**
+ * Add table: michelob_corona_bot.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8001()
+{
+  $schema = Database::getConnection()->schema();
+  if (!$schema->tableExists('michelob_corona_bot_code')) {
+    $schema->createTable('michelob_corona_bot_code', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_code']);
+  }
+}
+
+/**
+ * Add table: michelob_corona_bot_city.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8002()
+{
+  $schema = Database::getConnection()->schema();
+  if (!$schema->tableExists('michelob_corona_bot_city')) {
+    $schema->createTable('michelob_corona_bot_city', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_city']);
+  }
+}
+
+/**
+ * Add table: michelob_corona_bot_postal_code.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8003()
+{
+  $schema = Database::getConnection()->schema();
+  if (!$schema->tableExists('michelob_corona_bot_postal_code')) {
+    $schema->createTable('michelob_corona_bot_postal_code', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_postal_code']);
+  }
+}
+
+/**
+ * Remove coverage tables (Deprecating update 8004/8005 functionality).
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8004()
+{
+  $schema = Database::getConnection()->schema();
+
+  if ($schema->tableExists('michelob_corona_bot_postal_code_coverage')) {
+    $schema->dropTable('michelob_corona_bot_postal_code_coverage');
+  }
+
+  if ($schema->tableExists('michelob_corona_bot_coverage')) {
+    $schema->dropTable('michelob_corona_bot_coverage');
+  }
+}
+
+/**
+ * Add table: michelob_corona_bot_limits_user.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8005()
+{
+  $schema = Database::getConnection()->schema();
+  if (!$schema->tableExists('michelob_corona_bot_limits_user')) {
+    $schema->createTable('michelob_corona_bot_limits_user', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_limits_user']);
+  }
+}
+
+/**
+ * Add table: michelob_corona_bot_trivia.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8006()
+{
+  $schema = Database::getConnection()->schema();
+  if (!$schema->tableExists('michelob_corona_bot_trivia')) {
+    $schema->createTable('michelob_corona_bot_trivia', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_trivia']);
+  }
+}
+
+/**
+ * Add table: michelob_corona_bot_prize.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8007()
+{
+  $schema = Database::getConnection()->schema();
+  if (!$schema->tableExists('michelob_corona_bot_prize')) {
+    $schema->createTable('michelob_corona_bot_prize', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_prize']);
+  }
+}
+
+/**
+ * Add table: michelob_corona_bot_prize_slot.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8008()
+{
+  $schema = Database::getConnection()->schema();
+  if (!$schema->tableExists('michelob_corona_bot_prize_slot')) {
+    $schema->createTable('michelob_corona_bot_prize_slot', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_prize_slot']);
+  }
+}
+
+/**
+ * Add field: info_completed to table: whatsapp_controller_functions_michelob_corona_bot_user.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8009()
+{
+  $schema = Database::getConnection()->schema();
+  if (!$schema->fieldExists('whatsapp_controller_functions_michelob_corona_bot_user', 'info_completed')) {
+    $spec = [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => '1 si completó el paso 2 (nombre, apellido, correo, género)., 0 si solo completó el paso 1',
+    ];
+    $schema->addField('whatsapp_controller_functions_michelob_corona_bot_user', 'info_completed', $spec);
+  }
+
+  if (!$schema->fieldExists('whatsapp_controller_functions_michelob_corona_bot_user', 'origin_record')) {
+    $spec = [
+      'type' => 'varchar',
+      'length' => 100,
+      'not null' => FALSE,
+      'description' => 'Origen del registro (whatsapp, tada).',
+    ];
+    $schema->addField('whatsapp_controller_functions_michelob_corona_bot_user', 'origin_record', $spec);
+  }
+
+  // Poblar NULLs existentes antes de hacer NOT NULL.
+  \Drupal::database()->update('whatsapp_controller_functions_michelob_corona_bot_user')
+    ->fields(['origin_record' => 'whatsapp'])
+    ->isNull('origin_record')
+    ->execute();
+
+  $schema->changeField('whatsapp_controller_functions_michelob_corona_bot_user', 'origin_record', 'origin_record', [
+    'type' => 'varchar',
+    'length' => 100,
+    'not null' => TRUE,
+    'description' => 'Origen del registro (whatsapp, tada).',
+  ]);
+
+  if (!$schema->fieldExists('whatsapp_controller_functions_michelob_corona_bot_user', 'city')) {
+    $spec = [
+      'type' => 'varchar',
+      'length' => 100,
+      'not null' => FALSE,
+      'description' => 'Ciudad (paso 1).',
+    ];
+    $schema->addField('whatsapp_controller_functions_michelob_corona_bot_user', 'city', $spec);
+  }
+
+  // Poblar NULLs existentes antes de hacer NOT NULL.
+  \Drupal::database()->update('whatsapp_controller_functions_michelob_corona_bot_user')
+    ->fields(['city' => ''])
+    ->isNull('city')
+    ->execute();
+
+  $schema->changeField('whatsapp_controller_functions_michelob_corona_bot_user', 'city', 'city', [
+    'not null' => TRUE,
+    'description' => 'Ciudad (paso 1).',
+  ]);
+
+}
+
+/**
+ * Add fields: trivia_status to code, failed_attempts to limits_user.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8010()
+{
+  $schema = Database::getConnection()->schema();
+
+  if (!$schema->fieldExists('michelob_corona_bot_code', 'trivia_status')) {
+    $spec = [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => '0: No ha respondido trivia, 1: Ya respondió trivia',
+    ];
+    $schema->addField('michelob_corona_bot_code', 'trivia_status', $spec);
+  }
+
+  if (!$schema->fieldExists('michelob_corona_bot_code', 'trivia_assigned_at')) {
+    $spec = [
+      'mysql_type' => 'timestamp NULL DEFAULT NULL',
+      'not null' => FALSE,
+      'description' => 'Fecha en que se asignó/retornó la trivia al usuario',
+    ];
+    $schema->addField('michelob_corona_bot_code', 'trivia_assigned_at', $spec);
+  }
+
+  if (!$schema->fieldExists('michelob_corona_bot_code', 'trivia_answered_at')) {
+    $spec = [
+      'mysql_type' => 'timestamp NULL DEFAULT NULL',
+      'not null' => FALSE,
+      'description' => 'Fecha en que el usuario respondió la trivia',
+    ];
+    $schema->addField('michelob_corona_bot_code', 'trivia_answered_at', $spec);
+  }
+
+  // Agregar failed_attempts a michelob_corona_bot_limits_user.
+  if (!$schema->fieldExists('michelob_corona_bot_limits_user', 'failed_attempts')) {
+    $spec = [
+      'type' => 'int',
+      'length' => 11,
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => 'Contador de intentos de códigos erróneos',
+    ];
+    $schema->addField('michelob_corona_bot_limits_user', 'failed_attempts', $spec);
+  }
+}
+
+/**
+ * Create table: michelob_corona_bot_code_registry Remove trivia fields and user_id from michelob_corona_bot_code.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8011()
+{
+  $schema = Database::getConnection()->schema();
+
+  // 1. Crear nueva tabla michelob_corona_bot_code_registry.
+  if (!$schema->tableExists('michelob_corona_bot_code_registry')) {
+    $table = whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_code_registry'];
+    $schema->createTable('michelob_corona_bot_code_registry', $table);
+  }
+
+  // 2. Quitar campos de michelob_corona_bot_code.
+  $fields_to_remove = ['trivia_status', 'trivia_assigned_at', 'trivia_answered_at', 'user_id'];
+  foreach ($fields_to_remove as $field) {
+    if ($schema->fieldExists('michelob_corona_bot_code', $field)) {
+      $schema->dropField('michelob_corona_bot_code', $field);
+    }
+  }
+}
+
+/**
+ * Add limit_date field to michelob_corona_bot_limits_user for daily limits.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8012()
+{
+  $schema = Database::getConnection()->schema();
+  $db = \Drupal::database();
+
+  // 1. Agregar campo limit_date.
+  if (!$schema->fieldExists('michelob_corona_bot_limits_user', 'limit_date')) {
+    $spec = [
+      'type' => 'varchar',
+      'length' => 10,
+      'not null' => TRUE,
+      'description' => 'Fecha del registro de límites (YYYY-MM-DD). Un registro por usuario por día.',
+    ];
+    $schema->addField('michelob_corona_bot_limits_user', 'limit_date', $spec);
+
+    // Agregar índice único compuesto (user_id, limit_date).
+    // Nota: addUniqueKey no siempre es seguro si hay duplicados, pero en una tabla nueva/vacía o limpia sí.
+    // Como es nueva columna, no hay duplicados de (user+date) PERO user_id ya existía.
+    // Mejor intentar agregar la unique key.
+    try {
+      $schema->addUniqueKey('michelob_corona_bot_limits_user', 'user_date', ['user_id', 'limit_date']);
+    }
+    catch (\Exception $e) {
+      // Si falla, loguear.
+    }
+  }
+}
+
+/**
+ * Add prize_category field to michelob_corona_bot_prize.
+ */
+// Garbage code removed.
+
+/**
+ * Add max_wins_per_user field to michelob_corona_bot_prize.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8013()
+{
+  $schema = Database::getConnection()->schema();
+
+  if (!$schema->fieldExists('michelob_corona_bot_prize', 'max_wins_per_user')) {
+    $schema->addField('michelob_corona_bot_prize', 'max_wins_per_user', [
+      'type' => 'int',
+      'not null' => TRUE,
+      'default' => 1,
+      'description' => 'Máximo de veces que un usuario puede ganar este premio.',
+    ]);
+  }
+}
+
+/**
+ * Add code_registry_id to trivia, trivia_json to code_registry.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8014()
+{
+  $schema = Database::getConnection()->schema();
+
+  // 1. Agregar code_registry_id a michelob_corona_bot_trivia.
+  if (!$schema->fieldExists('michelob_corona_bot_trivia', 'code_registry_id')) {
+    $schema->addField('michelob_corona_bot_trivia', 'code_registry_id', [
+      'type' => 'int',
+      'not null' => FALSE,
+      'description' => 'ID del registro en michelob_corona_bot_code_registry',
+    ]);
+
+    try {
+      $schema->addIndex('michelob_corona_bot_trivia', 'code_registry_id', ['code_registry_id'], [
+        'fields' => [
+          'code_registry_id' => [
+            'type' => 'int',
+            'not null' => FALSE,
+          ],
+        ],
+      ]);
+    }
+    catch (\Exception $e) {
+      // Índice ya existe.
+    }
+  }
+
+  // 2. Agregar trivia_json a michelob_corona_bot_code_registry.
+  if (!$schema->fieldExists('michelob_corona_bot_code_registry', 'trivia_json')) {
+    $schema->addField('michelob_corona_bot_code_registry', 'trivia_json', [
+      'type' => 'text',
+      'size' => 'medium',
+      'not null' => FALSE,
+      'description' => 'JSON de la trivia asignada (pregunta + respuestas)',
+    ]);
+  }
+}
+
+/**
+ * Add prize_type field to michelob_corona_bot_prize.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8015()
+{
+  $schema = Database::getConnection()->schema();
+
+  if (!$schema->fieldExists('michelob_corona_bot_prize', 'prize_type')) {
+    $schema->addField('michelob_corona_bot_prize', 'prize_type', [
+      'type' => 'varchar',
+      'length' => 100,
+      'not null' => FALSE,
+      'default' => '',
+      'description' => 'Tipo/categoría del premio.',
+    ]);
+  }
+}
+
+/**
+ * Add postal_code_mode to prize, create prize_postal_code pivot table.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8016()
+{
+  $schema = Database::getConnection()->schema();
+
+  // 1. Agregar campo postal_code_mode a michelob_corona_bot_prize.
+  if (!$schema->fieldExists('michelob_corona_bot_prize', 'postal_code_mode')) {
+    $schema->addField('michelob_corona_bot_prize', 'postal_code_mode', [
+      'type' => 'varchar',
+      'length' => 20,
+      'not null' => TRUE,
+      'default' => 'all',
+      'description' => 'Modo de códigos postales: all = todos, specific = solo los seleccionados.',
+    ]);
+  }
+
+  // 2. Crear tabla pivot michelob_corona_bot_prize_postal_code.
+  if (!$schema->tableExists('michelob_corona_bot_prize_postal_code')) {
+    $schema->createTable('michelob_corona_bot_prize_postal_code',
+      whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_prize_postal_code']
+    );
+  }
+}
+
+/**
+ * Add prize_category field to michelob_corona_bot_prize.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8017() {
+  $schema = Database::getConnection()->schema();
+
+  if (!$schema->fieldExists('michelob_corona_bot_prize', 'prize_category')) {
+    $spec = [
+      'type' => 'varchar',
+      'length' => 50,
+      'not null' => FALSE,
+      'default' => '',
+      'description' => 'Categoría específica (TADA, MODELORAMA, OXXO) para premios DEFAULT.',
+    ];
+    $schema->addField('michelob_corona_bot_prize', 'prize_category', $spec);
+  }
+}
+
+/**
+ * Re-add table: michelob_corona_bot_coverage and michelob_corona_bot_postal_code_coverage.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8018() {
+  $schema = Database::getConnection()->schema();
+
+  if (!$schema->tableExists('michelob_corona_bot_coverage')) {
+    $schema->createTable('michelob_corona_bot_coverage', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_coverage']);
+  }
+
+  if (!$schema->tableExists('michelob_corona_bot_postal_code_coverage')) {
+    $schema->createTable('michelob_corona_bot_postal_code_coverage', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_postal_code_coverage']);
+  }
+}
+
+/**
+ * Add table: michelob_corona_bot_winner.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8019() {
+  $schema = Database::getConnection()->schema();
+
+  if (!$schema->tableExists('michelob_corona_bot_winner')) {
+    $schema->createTable('michelob_corona_bot_winner', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_winner']);
+  }
+}
+
+/**
+ * Add table: michelob_corona_bot_zendesk_conversation.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8020() {
+  $schema = Database::getConnection()->schema();
+
+  if (!$schema->tableExists('michelob_corona_bot_zendesk_conversation')) {
+    $schema->createTable(
+      'michelob_corona_bot_zendesk_conversation',
+      whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_zendesk_conversation']
+    );
+
+  }
+}
+
+/**
+ * Add fields: status, expires_at, redeemed_at to michelob_corona_bot_winner.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8021() {
+  $schema = Database::getConnection()->schema();
+  if (!$schema->fieldExists('michelob_corona_bot_winner', 'status')) {
+    $schema->addField('michelob_corona_bot_winner', 'status', [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => 'Estado del premio: 0=Asignado, 1=Redimido, 2=Vencido',
+    ]);
+  }
+
+  if (!$schema->fieldExists('michelob_corona_bot_winner', 'expires_at')) {
+    $schema->addField('michelob_corona_bot_winner', 'expires_at', [
+      'mysql_type' => 'timestamp NULL DEFAULT NULL',
+      'not null' => FALSE,
+      'description' => 'Fecha y hora en que expira el premio',
+    ]);
+  }
+
+  if (!$schema->fieldExists('michelob_corona_bot_winner', 'redeemed_at')) {
+    $schema->addField('michelob_corona_bot_winner', 'redeemed_at', [
+      'mysql_type' => 'timestamp NULL DEFAULT NULL',
+      'not null' => FALSE,
+      'description' => 'Fecha y hora en que se redimió el premio',
+    ]);
+  }
+}
+
+/**
+ * Add is_blocked field to table: whatsapp_controller_functions_michelob_corona_bot_user.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8022() {
+  $schema = Database::getConnection()->schema();
+  if (!$schema->fieldExists('whatsapp_controller_functions_michelob_corona_bot_user', 'is_blocked')) {
+    $spec = [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => '1 si el usuario está bloqueado, 0 si está activo.',
+    ];
+    $schema->addField('whatsapp_controller_functions_michelob_corona_bot_user', 'is_blocked', $spec);
+  }
+}
+
+/**
+ * Add fields: prize_name, prize_type to table: michelob_corona_bot_winner.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8023() {
+  $schema = Database::getConnection()->schema();
+  if (!$schema->fieldExists('michelob_corona_bot_winner', 'prize_name')) {
+    $schema->addField('michelob_corona_bot_winner', 'prize_name', [
+      'type' => 'varchar',
+      'length' => 255,
+      'not null' => FALSE,
+      'description' => 'Nombre del premio',
+    ]);
+  }
+
+  if (!$schema->fieldExists('michelob_corona_bot_winner', 'prize_type')) {
+    $schema->addField('michelob_corona_bot_winner', 'prize_type', [
+      'type' => 'varchar',
+      'length' => 100,
+      'not null' => FALSE,
+      'description' => 'Tipo del premio',
+    ]);
+  }
+}
+
+/**
+ * Add table: michelob_corona_bot_stores.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8024() {
+  $schema = Database::getConnection()->schema();
+  if (!$schema->tableExists('michelob_corona_bot_stores')) {
+    $schema->createTable('michelob_corona_bot_stores', whatsapp_controller_functions_michelob_corona_bot_schema()['michelob_corona_bot_stores']);
+  }
+}
+
+/**
+ * Add tables: michelob_corona_bot_region and michelob_corona_bot_postal_code_region.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8030() {
+  $schema = Database::getConnection()->schema();
+  $module_schema = whatsapp_controller_functions_michelob_corona_bot_schema();
+
+  if (!$schema->tableExists('michelob_corona_bot_region')) {
+    $schema->createTable('michelob_corona_bot_region', $module_schema['michelob_corona_bot_region']);
+  }
+
+  if (!$schema->tableExists('michelob_corona_bot_postal_code_region')) {
+    $schema->createTable('michelob_corona_bot_postal_code_region', $module_schema['michelob_corona_bot_postal_code_region']);
+  }
+}
+
+/**
+ * Rename tables michelop_* to michelob_*.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8031() {
+  $schema = \Drupal::database()->schema();
+  $tables_to_rename = [
+    'michelop_corona_bot_code' => 'michelob_corona_bot_code',
+    'michelop_corona_bot_code_registry' => 'michelob_corona_bot_code_registry',
+    'michelop_corona_bot_city' => 'michelob_corona_bot_city',
+    'michelop_corona_bot_postal_code' => 'michelob_corona_bot_postal_code',
+    'michelop_corona_bot_coverage' => 'michelob_corona_bot_coverage',
+    'michelop_corona_bot_postal_code_coverage' => 'michelob_corona_bot_postal_code_coverage',
+    'michelop_corona_bot_limits_user' => 'michelob_corona_bot_limits_user',
+    'michelop_corona_bot_trivia' => 'michelob_corona_bot_trivia',
+    'michelop_corona_bot_prize' => 'michelob_corona_bot_prize',
+    'michelop_corona_bot_prize_slot' => 'michelob_corona_bot_prize_slot',
+    'michelop_corona_bot_prize_postal_code' => 'michelob_corona_bot_prize_postal_code',
+    'michelop_corona_bot_winner' => 'michelob_corona_bot_winner',
+    'michelop_corona_bot_zendesk_conversation' => 'michelob_corona_bot_zendesk_conversation',
+    'michelop_corona_bot_region' => 'michelob_corona_bot_region',
+    'michelop_corona_bot_postal_code_region' => 'michelob_corona_bot_postal_code_region',
+  ];
+
+  foreach ($tables_to_rename as $old_name => $new_name) {
+    if ($schema->tableExists($old_name) && !$schema->tableExists($new_name)) {
+      $schema->renameTable($old_name, $new_name);
+    }
+  }
+}
+
+/**
+ * Add field: contact to table: whatsapp_controller_functions_michelob_corona_bot_user.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8032() {
+  $schema = Database::getConnection()->schema();
+  if (!$schema->fieldExists('whatsapp_controller_functions_michelob_corona_bot_user', 'contact')) {
+    $spec = [
+      'type' => 'int',
+      'size' => 'tiny',
+      'not null' => TRUE,
+      'default' => 0,
+      'description' => 'Acepta contactabilidad (paso 1).',
+    ];
+    $schema->addField('whatsapp_controller_functions_michelob_corona_bot_user', 'contact', $spec);
+  }
+}
+
+/**
+ * Add bot_display_text field to michelob_corona_bot_prize table.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_update_8033() {
+  $schema = Database::getConnection()->schema();
+  if (!$schema->fieldExists('michelob_corona_bot_prize', 'bot_display_text')) {
+    $spec = [
+      'type' => 'text',
+      'not null' => FALSE,
+      'description' => 'Texto para mostrar en el bot.',
+    ];
+    $schema->addField('michelob_corona_bot_prize', 'bot_display_text', $spec);
+  }
+}

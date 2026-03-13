@@ -1,0 +1,27 @@
+help_tabs:
+  version: 1.x
+  css:
+    theme:
+      css/help-tabs.css: {}
+  js:
+    js/help-tabs.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+admin-icons:
+  css:
+    theme:
+      css/admin-icons.css: {}
+
+scroll_permissions_corona_promo:
+  version: 1.x
+  js:
+    js/scroll_to_permission.js: {}
+  dependencies:
+    - core/jquery
+
+report-filters:
+  css:
+    theme:
+      css/donation-filters.css: {}

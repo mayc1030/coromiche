@@ -1,0 +1,7 @@
+name: Whatsapp Controller Functions Michelob Corona Bot
+type: module
+description: Controladores para el chatbot Michelob Corona (WhatsApp). Registro en 2 pasos; validación de usuario por teléfono.
+package: 150%
+core_version_requirement: ^9 || ^10
+dependencies:
+  - co_150_core

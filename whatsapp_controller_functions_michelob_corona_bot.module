@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * @file
+ * Michelob Corona Bot - WhatsApp chatbot (registro en 2 pasos).
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implementa hook_help().
+ *
+ * Muestra información del módulo en la página de ayuda.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_help($route_name, RouteMatchInterface $route_match)
+{
+
+  $module_path = \Drupal::service('extension.list.module')->getPath('whatsapp_controller_functions_michelob_corona_bot');
+  $author_img_url = base_path() . $module_path . '/data/logo.svg';
+
+  switch ($route_name) {
+
+    case 'help.page.whatsapp_controller_functions_michelob_corona_bot':
+
+      $output = '<div class="help-tabs-container">';
+      $output .= '</div>';
+
+      $build = [
+        '#markup' => $output,
+        '#attached' => [
+          'library' => [
+            'whatsapp_controller_functions_michelob_corona_bot/help_tabs',
+          ],
+        ],
+      ];
+
+      return $build;
+  }
+}
+
+/**
+ * Implementa hook_page_attachments().
+ */
+function whatsapp_controller_functions_michelob_corona_bot_page_attachments(array &$attachments)
+{
+  $attachments['#attached']['library'][] = 'whatsapp_controller_functions_michelob_corona_bot/admin-icons';
+}
+
+/**
+ * Alterar los items del menú para añadir clases de iconos.
+ */
+function whatsapp_controller_functions_michelob_corona_bot_menu_links_discovered_alter(&$links)
+{
+  if (isset($links['whatsapp_controller_functions_michelob_corona_bot.menuadmin'])) {
+    $links['whatsapp_controller_functions_michelob_corona_bot.menuadmin']['options']['attributes']['class'][] = 'icon-ebot-dashboard';
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function whatsapp_controller_functions_michelob_corona_bot_theme($existing, $type, $theme, $path) {
+  return [];
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Se encarga de buscar todos los premios en la tabla de ganadores
+ * que tengan una fecha de expiración (expires_at) menor a la fecha actual
+ * y cuyo status siga siendo 0 (Asignado/Pendiente) para pasarlos a 2 (Vencido).
+ */
+function whatsapp_controller_functions_michelob_corona_bot_cron() {
+  \Drupal::service('whatsapp_controller_functions_michelob_corona_bot.prize')->expirePendingPrizes();
+}

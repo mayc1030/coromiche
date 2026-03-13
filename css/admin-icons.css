@@ -1,0 +1,15 @@
+.icon-ebot-dashboard {
+  padding-left: 55px !important; 
+}
+
+ 
+.icon-ebot-dashboard::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 40px !important; 
+  height: 40px !important; 
+  background-image: url('../data/header_logo.svg') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  vertical-align: middle !important; 
+}

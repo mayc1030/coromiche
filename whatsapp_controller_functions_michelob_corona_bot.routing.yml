@@ -1,0 +1,176 @@
+
+whatsapp_controller_functions_michelob_corona_bot.menuadmin:
+  path: '/admin/corona-promo-100'
+  defaults:
+    _controller: '\Drupal\whatsapp_controller_functions_michelob_corona_bot\Controller\DashboardController::dashboard'
+    _title: 'Michelop Corona Bot'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+  options:
+    _admin_route: TRUE
+
+whatsapp_controller_functions_michelob_corona_bot.config_general:
+  path: '/admin/config/system/michelob_corona_bot/config-general'
+  defaults:
+    _title: 'Configuracion General'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\ConfigGeneralForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.upload_csv_codes:
+  path: '/admin/config/system/corona_api_bot/upload-csv-codes'
+  defaults:
+    _title: 'Carga de códigos'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\UploadCsvCodesForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.city_postalcode_coverage:
+  path: '/admin/config/system/michelob_corona_bot/config-city-postalcode-coverage'
+  defaults:
+    _title: 'Configuracion Ciudad, Codigo Postal, Cobertura'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\ConfigCityPostalCodeCoverageForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+# GESTIÓN DE USUARIOS
+
+whatsapp_controller_functions_michelob_corona_bot.user_admin:
+  path: '/admin/config/system/michelob_corona_bot/users'
+  defaults:
+    _title: 'Gestión de Usuarios'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\UserForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+# GESTIÓN DE PREMIOS
+
+whatsapp_controller_functions_michelob_corona_bot.prize_list:
+  path: '/admin/config/system/michelob_corona_bot/prizes'
+  defaults:
+    _title: 'Gestión de Premios'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\PrizeListForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.prize_add:
+  path: '/admin/config/system/michelob_corona_bot/prizes/add'
+  defaults:
+    _title: 'Agregar Premio'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\PrizeManagementForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.prize_edit:
+  path: '/admin/config/system/michelob_corona_bot/prizes/{prize_id}/edit'
+  defaults:
+    _title: 'Editar Premio'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\PrizeManagementForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.prize_import:
+  path: '/admin/config/system/michelob_corona_bot/prizes/import'
+  defaults:
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\PrizeImportForm'
+    _title: 'Importar Premios'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.prize_delete:
+  path: '/admin/config/system/michelob_corona_bot/prizes/{prize_id}/delete'
+  defaults:
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\PrizeDeleteForm'
+    _title: 'Eliminar Premio'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+
+# ── Zendesk Integration ──────────────────────────────────────────────────────
+
+# Formulario de configuración de Zendesk
+whatsapp_controller_functions_michelob_corona_bot.config_zendesk:
+  path: '/admin/config/system/michelob_corona_bot/config-zendesk'
+  defaults:
+    _title: 'Configuración Zendesk'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\ConfigZendeskForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+# Asesor → Usuario: webhook entrante desde Zendesk (el único endpoint necesario)
+whatsapp_controller_functions_michelob_corona_bot.zendesk_advisor_message:
+  path: '/api/michelob-corona/zendesk/advisor-message'
+  defaults:
+    _controller: '\Drupal\whatsapp_controller_functions_michelob_corona_bot\Controller\ZendeskBotController::advisorMessage'
+    _title: 'Zendesk Advisor Message'
+  requirements:
+    _access: 'TRUE'
+  methods: [POST]
+
+# simulación de flujo
+whatsapp_controller_functions_michelob_corona_bot.flow_simulation:
+  path: '/admin/config/system/michelob_corona_bot/flow-simulation'
+  defaults:
+    _controller: '\Drupal\whatsapp_controller_functions_michelob_corona_bot\Controller\FlowSimulationController::simulate'
+    _title: 'Simulación de Flujo'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+
+# GESTIÓN DE TIENDAS
+whatsapp_controller_functions_michelob_corona_bot.store_list:
+  path: '/admin/config/system/michelob_corona_bot/stores'
+  defaults:
+    _title: 'Gestión de Tiendas'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\StoreListForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.store_add:
+  path: '/admin/config/system/michelob_corona_bot/stores/add'
+  defaults:
+    _title: 'Agregar Tienda'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\StoreManagementForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.store_edit:
+  path: '/admin/config/system/michelob_corona_bot/stores/{store_id}/edit'
+  defaults:
+    _title: 'Editar Tienda'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\StoreManagementForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.store_delete:
+  path: '/admin/config/system/michelob_corona_bot/stores/{store_id}/delete'
+  defaults:
+    _title: 'Eliminar Tienda'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\StoreDeleteForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.store_import:
+  path: '/admin/config/system/michelob_corona_bot/stores/import'
+  defaults:
+    _title: 'Importar Tiendas'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\StoreImportForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+whatsapp_controller_functions_michelob_corona_bot.store_delete_all:
+  path: '/admin/config/system/michelob_corona_bot/stores/delete-all'
+  defaults:
+    _title: 'Eliminar Todas las Tiendas'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\StoreDeleteAllForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'
+
+# COPY DE ENDPOINTS
+whatsapp_controller_functions_michelob_corona_bot.config_endpoint_copy:
+  path: '/admin/config/system/michelob_corona_bot/config-endpoint-copy'
+  defaults:
+    _title: 'Configuración de Copy de Endpoints'
+    _form: 'Drupal\whatsapp_controller_functions_michelob_corona_bot\Form\ConfigEndpointCopyForm'
+  requirements:
+    _permission: 'access administration michelop corona bot'

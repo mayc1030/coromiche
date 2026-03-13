@@ -1,0 +1,158 @@
+{#
+/**
+ * @file
+ * Template for TADÁ Smart Redirection.
+ *
+ * Available variables:
+ * - is_mobile: boolean, TRUE if accessed from a mobile device.
+ * - tada_deep_link: string, Deep link to open the TADÁ app.
+ * - whatsapp_fallback_url: string, URL to redirect if TADÁ is not installed.
+ * - campaign_params: array, Query parameters from the original request.
+ * - source: string, Source tracking parameter.
+ */
+#}
+
+{% set query_string = '' %}
+{% if campaign_params %}
+  {% set query_string = '?' ~ campaign_params|url_encode %}
+{% endif %}
+
+{# Para WhatsApp wa.me ignora query parameters regulares pero si queremos pasarlos como mensaje podemos incluirlos al ?text= #}
+{# Por ahora preparamos la URL tal cual. Puedes ajustar esto dependiendo del comportamiento requerido #}
+{% set final_tada_link = tada_deep_link ~ query_string %}
+{% set final_whatsapp_link = whatsapp_fallback_url ~ query_string %}
+
+<div class="tada-redirection-container" style="text-align: center; padding: 50px; font-family: sans-serif;">
+  {% if not is_mobile %}
+    {# ACCESO DESERIAL DESKTOP (Escenario 3) #}
+    <div class="desktop-view">
+      <h1>Continúa desde tu celular</h1>
+      <p>Escanea este código QR con tu celular para participar en la promoción de Corona Mundial o abrir TADÁ.</p>
+      
+      {# Generando QR al instante con la URL de la página actual #}
+      {% set current_url = url('<current>')|render %}
+      <div style="margin: 30px auto;">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data={{ current_url ~ query_string|url_encode }}" alt="Código QR" />
+      </div>
+      <p style="font-size: 14px; color: #666;">Te redirigiremos de forma automática a la experiencia correcta según tu dispositivo.</p>
+    </div>
+  {% else %}
+    {# ACCESO DESDE MÓVIL (Escenarios 1, 2, y 4) #}
+    <div class="mobile-view">
+
+      {# Vista de auto-redirect (Android / otros navegadores) #}
+      <div id="tada-auto-redirect">
+        <h2>Redirigiendo...</h2>
+        <p>Estamos validando la experiencia correcta para ti.</p>
+        
+        <div class="spinner" style="margin: 20px auto; border: 4px solid #f3f3f3; border-top: 4px solid #f0a500; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;"></div>
+      </div>
+
+      {# Vista para iOS Safari (oculta por defecto) #}
+      <div id="tada-ios-view" style="display: none;">
+
+        {# Paso 1: Solo botón TADÁ #}
+        <div id="ios-step-tada">
+          <h2>Abre la app TADÁ</h2>
+          <p style="color: #666; margin-bottom: 30px;">Toca el botón para abrir la app:</p>
+
+          <a id="btn-tada" href="{{ final_tada_link }}"
+             style="display: block; padding: 16px 24px; margin: 12px auto; max-width: 300px; background: linear-gradient(135deg, #f0a500, #e6950a); color: #fff; text-decoration: none; border-radius: 12px; font-size: 16px; font-weight: bold; box-shadow: 0 4px 12px rgba(240,165,0,0.3);">
+             📲 Abrir TADÁ
+          </a>
+        </div>
+
+        {# Paso 2: Solo botón WhatsApp (se muestra si TADÁ no se abrió) #}
+        <div id="ios-step-whatsapp" style="display: none;">
+          <h2>Continúa por WhatsApp</h2>
+          <p style="color: #666; margin-bottom: 30px;">No se detectó la app TADÁ. Puedes continuar por WhatsApp:</p>
+
+          <a id="btn-whatsapp" href="{{ final_whatsapp_link }}"
+             style="display: block; padding: 16px 24px; margin: 12px auto; max-width: 300px; background: linear-gradient(135deg, #25D366, #128C7E); color: #fff; text-decoration: none; border-radius: 12px; font-size: 16px; font-weight: bold; box-shadow: 0 4px 12px rgba(37,211,102,0.3);">
+             💬 Continuar por WhatsApp
+          </a>
+        </div>
+
+      </div>
+
+      <style>
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      </style>
+
+      <script>
+        (function() {
+          var tadaLink = "{{ final_tada_link|raw }}";
+          var fallbackLink = "{{ final_whatsapp_link|raw }}";
+
+          // Detectar si es iOS Safari (iPhone/iPad + Safari, no Chrome ni otros)
+          var ua = navigator.userAgent;
+          var isIOS = /iPhone|iPad|iPod/.test(ua);
+          var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS|Chrome/.test(ua);
+          var isIOSSafari = isIOS && isSafari;
+
+          if (isIOSSafari) {
+            // iOS Safari: mostrar solo botón TADÁ primero
+            console.log("iOS Safari detectado. Mostrando botón TADÁ.");
+            document.getElementById('tada-auto-redirect').style.display = 'none';
+            document.getElementById('tada-ios-view').style.display = 'block';
+
+            var btnTada = document.getElementById('btn-tada');
+            var tadaTapped = false;
+
+            btnTada.addEventListener('click', function() {
+              tadaTapped = true;
+
+              // Esperar a ver si el usuario regresa a la página (app no instalada)
+              // Si la app se abre, el usuario no vuelve y esto no importa.
+              // Si la app NO se abre, después de ~2 segundos el usuario vuelve a esta página.
+              setTimeout(function() {
+                if (!document.hidden) {
+                  // El usuario sigue aquí → TADÁ no estaba instalada
+                  console.log("TADÁ no detectada en iOS. Mostrando botón WhatsApp.");
+                  document.getElementById('ios-step-tada').style.display = 'none';
+                  document.getElementById('ios-step-whatsapp').style.display = 'block';
+                }
+              }, 2500);
+            });
+
+            // También detectar cuando el usuario regresa a la página (por ej. pulsó atrás)
+            document.addEventListener('visibilitychange', function() {
+              if (!document.hidden && tadaTapped) {
+                console.log("Usuario regresó a la página. TADÁ no se abrió. Mostrando WhatsApp.");
+                document.getElementById('ios-step-tada').style.display = 'none';
+                document.getElementById('ios-step-whatsapp').style.display = 'block';
+              }
+            });
+          }
+          else {
+            // Android / otros navegadores: auto-redirect como antes
+            console.log("Intentando abrir TADÁ app (Evento: Intento de detección de app)...");
+
+            var appOpened = false;
+            var attemptTime = Date.now();
+
+            // Manejar estado de visibilidad si se abre la App TADÁ exitosamente
+            document.addEventListener('visibilitychange', function() {
+              if (document.hidden || document.visibilityState === 'hidden') {
+                appOpened = true;
+                console.log("App TADÁ detectada y abierta (Evento: Redirección a TADÁ exitosa)");
+              }
+            });
+
+            // Tratar de abrir la App (Deep link)
+            window.location.href = tadaLink;
+
+            // Timeout para redirección tipo fallback (si no está disponible después de 2.5 segs)
+            setTimeout(function() {
+              var isStillOpen = !document.hidden && document.visibilityState !== 'hidden';
+              if (!appOpened && isStillOpen && (Date.now() - attemptTime < 3000)) {
+                console.log("TADÁ no detectada o error al abrir. (Evento: Redirección WhatsApp / Fallback)");
+                window.location.href = fallbackLink;
+              }
+            }, 2500);
+          }
+        })();
+      </script>
+    </div>
+  {% endif %}
+</div>

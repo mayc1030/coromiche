@@ -1,0 +1,1288 @@
+{
+    "info": {
+        "_postman_id": "corona-michelop-api-2026",
+        "name": "Corona Michelop Bot API",
+        "description": "Colección completa de endpoints REST para el módulo whatsapp_controller_functions_michelob_corona_bot.\n\nTodos los endpoints requieren autenticación vía API Key en el header `api-key` o `x-api-key`.\n\nTodas las respuestas incluyen un campo `code_message` con un código corto identificable del resultado.\n\nBase URL: {{base_url}} (ej: https://tu-sitio.com)",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "https://tu-sitio.com",
+            "type": "string",
+            "description": "URL base del sitio Drupal"
+        },
+        {
+            "key": "api_key",
+            "value": "TU_API_KEY_AQUI",
+            "type": "string",
+            "description": "API Key configurada en el módulo"
+        }
+    ],
+    "auth": {
+        "type": "apikey",
+        "apikey": [
+            {
+                "key": "key",
+                "value": "api-key",
+                "type": "string"
+            },
+            {
+                "key": "value",
+                "value": "{{api_key}}",
+                "type": "string"
+            },
+            {
+                "key": "in",
+                "value": "header",
+                "type": "string"
+            }
+        ]
+    },
+    "item": [
+        {
+            "name": "Códigos",
+            "description": "Endpoints relacionados con validación y registro de códigos.",
+            "item": [
+                {
+                    "name": "Validar Código y Teléfono",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"ABC123XYZ\",\n    \"postal_code\": \"06600\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "code",
+                                "validate"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                }
+                            ]
+                        },
+                        "description": "Valida un código, crea el usuario si no existe (con teléfono, código postal), registra/quema el código y aplica límites diarios.\n\n**POST** `/api/corona-michelop/code/validate`\n\n### Parámetros Body (JSON):\n| Campo | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| phone | string | ✅ | Teléfono del usuario |\n| code | string | ✅ | Código alfanumérico a validar |\n| postal_code | string | ✅ | Código postal del usuario |\n\n### Respuestas:\n- **200** `CODE_VALID` — Código válido y registrado exitosamente\n- **200** `INVALID_CODE` — Código no existe en la BD\n- **200** `CODE_ALREADY_USED` — Código ya fue usado previamente\n- **200** `DAILY_LIMIT_REACHED` — Límite diario de códigos alcanzado\n- **200** `TOO_MANY_ATTEMPTS` — Demasiados intentos fallidos\n- **200** `POSTAL_CODE_NO_COVERAGE` — Código postal sin cobertura\n- **400** `MISSING_PARAMS` — Faltan parámetros requeridos (code, phone, postal_code)\n- **403** `API_KEY_INVALID` — API key inválida\n- **403** `USER_BLOCKED` — Usuario bloqueado\n- **500** `ERROR_CREATING_USER` — Error al crear usuario\n- **500** `ERROR_VALIDATING` — Error inesperado"
+                    },
+                    "response": [
+                        {
+                            "name": "Código Válido (CODE_VALID)",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "api-key",
+                                        "value": "{{api_key}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"ABC123XYZ\",\n    \"postal_code\": \"06600\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "corona-michelop",
+                                        "code",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "_format",
+                                            "value": "json"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"valid\": true,\n    \"already_used\": false,\n    \"postal_code\": \"06600\",\n    \"user_id\": 42,\n    \"message\": \"OK\",\n    \"code_message\": \"CODE_VALID\"\n}"
+                        },
+                        {
+                            "name": "Código Ya Usado (CODE_ALREADY_USED)",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "api-key",
+                                        "value": "{{api_key}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"USED_CODE_001\",\n    \"postal_code\": \"06600\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "corona-michelop",
+                                        "code",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "_format",
+                                            "value": "json"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"valid\": false,\n    \"already_used\": true,\n    \"postal_code\": \"06600\",\n    \"user_id\": 42,\n    \"message\": \"Code already used\",\n    \"code_message\": \"CODE_ALREADY_USED\"\n}"
+                        },
+                        {
+                            "name": "Código Inválido (INVALID_CODE)",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "api-key",
+                                        "value": "{{api_key}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"INVALID_CODE\",\n    \"postal_code\": \"06600\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "corona-michelop",
+                                        "code",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "_format",
+                                            "value": "json"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"valid\": false,\n    \"already_used\": false,\n    \"postal_code\": \"06600\",\n    \"user_id\": 42,\n    \"message\": \"Invalid code\",\n    \"code_message\": \"INVALID_CODE\"\n}"
+                        },
+                        {
+                            "name": "Límite Diario Alcanzado (DAILY_LIMIT_REACHED)",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "api-key",
+                                        "value": "{{api_key}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"ABC123XYZ\",\n    \"postal_code\": \"06600\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "corona-michelop",
+                                        "code",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "_format",
+                                            "value": "json"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"valid\": false,\n    \"already_used\": false,\n    \"postal_code\": \"06600\",\n    \"user_id\": 42,\n    \"message\": \"Daily code limit reached\",\n    \"code_message\": \"DAILY_LIMIT_REACHED\"\n}"
+                        },
+                        {
+                            "name": "Demasiados Intentos (TOO_MANY_ATTEMPTS)",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "api-key",
+                                        "value": "{{api_key}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"WRONG_CODE\",\n    \"postal_code\": \"06600\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "corona-michelop",
+                                        "code",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "_format",
+                                            "value": "json"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"valid\": false,\n    \"already_used\": false,\n    \"postal_code\": \"06600\",\n    \"user_id\": 42,\n    \"message\": \"Too many failed attempts. Try again later.\",\n    \"code_message\": \"TOO_MANY_ATTEMPTS\"\n}"
+                        },
+                        {
+                            "name": "Código Postal Sin Cobertura (POSTAL_CODE_NO_COVERAGE)",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "api-key",
+                                        "value": "{{api_key}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"ABC123XYZ\",\n    \"postal_code\": \"99999\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "corona-michelop",
+                                        "code",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "_format",
+                                            "value": "json"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"valid\": false,\n    \"already_used\": false,\n    \"postal_code\": \"99999\",\n    \"user_id\": null,\n    \"message\": \"Postal code not in coverage\",\n    \"code_message\": \"POSTAL_CODE_NO_COVERAGE\"\n}"
+                        },
+                        {
+                            "name": "Faltan Parámetros (MISSING_PARAMS)",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "api-key",
+                                        "value": "{{api_key}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"phone\": \"5512345678\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "corona-michelop",
+                                        "code",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "_format",
+                                            "value": "json"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"valid\": false,\n    \"already_used\": false,\n    \"postal_code\": null,\n    \"user_id\": null,\n    \"message\": \"Missing required parameters (code, phone, postal_code)\",\n    \"code_message\": \"MISSING_PARAMS\"\n}"
+                        },
+                        {
+                            "name": "API Key Inválida (API_KEY_INVALID)",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "api-key",
+                                        "value": "WRONG_KEY"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"ABC123XYZ\",\n    \"postal_code\": \"06600\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "corona-michelop",
+                                        "code",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "_format",
+                                            "value": "json"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"valid\": false,\n    \"already_used\": false,\n    \"postal_code\": null,\n    \"user_id\": null,\n    \"message\": \"Acceso denegado. API key inválida.\",\n    \"code_message\": \"API_KEY_INVALID\"\n}"
+                        },
+                        {
+                            "name": "Usuario Bloqueado (USER_BLOCKED)",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "api-key",
+                                        "value": "{{api_key}}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"phone\": \"5599887766\",\n    \"code\": \"ABC123XYZ\",\n    \"postal_code\": \"06600\"\n}"
+                                },
+                                "url": {
+                                    "raw": "{{base_url}}/api/corona-michelop/code/validate?_format=json",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "corona-michelop",
+                                        "code",
+                                        "validate"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "_format",
+                                            "value": "json"
+                                        }
+                                    ]
+                                }
+                            },
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"valid\": false,\n    \"already_used\": false,\n    \"postal_code\": \"06600\",\n    \"user_id\": 99,\n    \"message\": \"El usuario se encuentra bloqueado y no puede participar.\",\n    \"code_message\": \"USER_BLOCKED\"\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Usuario",
+            "description": "Endpoints relacionados con información del usuario.",
+            "item": [
+                {
+                    "name": "Completar Información del Usuario",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"5512345678\",\n    \"name\": \"Juan\",\n    \"lastname\": \"Pérez\",\n    \"email\": \"juan.perez@email.com\",\n    \"gender\": \"male\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/user/complete-info?_format=json",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "user",
+                                "complete-info"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                }
+                            ]
+                        },
+                        "description": "Completa la información personal del usuario (paso 2). Recibe datos personales y actualiza el usuario con info_completed = 2.\n\n**POST** `/api/corona-michelop/user/complete-info`\n\n### Parámetros Body (JSON):\n| Campo | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| phone | string | ✅ | Teléfono del usuario |\n| name | string | ✅ | Nombre del usuario |\n| lastname | string | ✅ | Apellido del usuario |\n| email | string | ✅ | Email del usuario |\n| gender | string | ✅ | Género del usuario |\n\n### Respuestas:\n- **200** `INFO_COMPLETED` — Información completada exitosamente\n- **200** `ALREADY_COMPLETED` — El usuario ya tiene la información completa\n- **400** `MISSING_PARAMS` — Faltan parámetros requeridos\n- **400** `EMAIL_ALREADY_EXISTS` — El email ya está registrado por otro usuario\n- **403** `API_KEY_INVALID` — API key inválida\n- **404** `USER_NOT_FOUND` — Usuario no encontrado\n- **500** `INTERNAL_ERROR` — Error interno"
+                    },
+                    "response": [
+                        {
+                            "name": "Información Completada (INFO_COMPLETED)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"status\": true,\n    \"message\": \"Información del usuario completada exitosamente.\",\n    \"code_message\": \"INFO_COMPLETED\",\n    \"user_id\": 42\n}"
+                        },
+                        {
+                            "name": "Ya Completada (ALREADY_COMPLETED)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"status\": true,\n    \"message\": \"El usuario ya tiene la información completa.\",\n    \"code_message\": \"ALREADY_COMPLETED\",\n    \"user_id\": 42\n}"
+                        },
+                        {
+                            "name": "Faltan Parámetros (MISSING_PARAMS)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"Faltan parámetros requeridos (phone, name, lastname, email, gender).\",\n    \"code_message\": \"MISSING_PARAMS\"\n}"
+                        },
+                        {
+                            "name": "Email Ya Registrado (EMAIL_ALREADY_EXISTS)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"El email ya está registrado por otro usuario.\",\n    \"code_message\": \"EMAIL_ALREADY_EXISTS\"\n}"
+                        },
+                        {
+                            "name": "API Key Inválida (API_KEY_INVALID)",
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"Acceso denegado. API key inválida.\",\n    \"code_message\": \"API_KEY_INVALID\"\n}"
+                        },
+                        {
+                            "name": "Usuario No Encontrado (USER_NOT_FOUND)",
+                            "status": "Not Found",
+                            "code": 404,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"Usuario no encontrado.\",\n    \"code_message\": \"USER_NOT_FOUND\"\n}"
+                        },
+                        {
+                            "name": "Error Interno (INTERNAL_ERROR)",
+                            "status": "Internal Server Error",
+                            "code": 500,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"Error interno procesando la información.\",\n    \"code_message\": \"INTERNAL_ERROR\"\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Trivia",
+            "description": "Endpoints relacionados con el sistema de trivia.",
+            "item": [
+                {
+                    "name": "Obtener Trivia",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/trivia?_format=json&phone=5512345678&code=ABC123XYZ",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "trivia"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                },
+                                {
+                                    "key": "phone",
+                                    "value": "5512345678",
+                                    "description": "(Requerido) Teléfono del usuario"
+                                },
+                                {
+                                    "key": "code",
+                                    "value": "ABC123XYZ",
+                                    "description": "(Opcional) Código específico a consultar"
+                                }
+                            ]
+                        },
+                        "description": "Obtiene la trivia pendiente de un usuario.\n\n**GET** `/api/corona-michelop/trivia`\n\n### Parámetros Query:\n| Param | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| phone | string | ✅ | Teléfono del usuario |\n| code | string | ❌ | Código específico. Si no se envía, toma el último pendiente |\n\n### Respuestas:\n- **200** `TRIVIA_ASSIGNED` (response: 3) → Trivia asignada exitosamente (incluye preguntas)\n- **200** `NO_PENDING_TRIVIA` (response: 2) → No hay trivia pendiente\n- **200** `MISSING_PHONE` (response: 1) → Falta parámetro teléfono\n- **200** `USER_NOT_FOUND` (response: 1) → Usuario no encontrado\n- **200** `GENERAL_ERROR` (response: 1) → Error general\n- **200** `EXCEPTION` (response: 1) → Excepción no controlada\n- **403** `API_KEY_INVALID` (response: 403) → API key inválida"
+                    },
+                    "response": [
+                        {
+                            "name": "Trivia Asignada Exitosamente (TRIVIA_ASSIGNED)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 3,\n    \"message\": \"Éxito: Trivia asignada correctamente.\",\n    \"code_message\": \"TRIVIA_ASSIGNED\",\n    \"trivia\": [\n        {\n            \"id\": \"1\",\n            \"title\": \"Pregunta de Trivia Corona\",\n            \"questions\": [\n                {\n                    \"id\": 12,\n                    \"question\": \"¿En qué año se fundó Cervecería Modelo?\",\n                    \"answers\": [\n                        {\"id\": 33, \"text\": \"1922\"},\n                        {\"id\": 34, \"text\": \"1925\"},\n                        {\"id\": 35, \"text\": \"1930\"},\n                        {\"id\": 36, \"text\": \"1935\"}\n                    ]\n                }\n            ]\n        }\n    ]\n}"
+                        },
+                        {
+                            "name": "Sin Trivia Pendiente (NO_PENDING_TRIVIA)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 2,\n    \"message\": \"Aviso: No hay trivia pendiente o el usuario ya la respondió.\",\n    \"code_message\": \"NO_PENDING_TRIVIA\",\n    \"trivia\": []\n}"
+                        },
+                        {
+                            "name": "Falta Teléfono (MISSING_PHONE)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: Falta el parámetro de teléfono.\",\n    \"code_message\": \"MISSING_PHONE\",\n    \"trivia\": []\n}"
+                        },
+                        {
+                            "name": "Usuario No Encontrado (USER_NOT_FOUND)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: Usuario no encontrado.\",\n    \"code_message\": \"USER_NOT_FOUND\",\n    \"trivia\": []\n}"
+                        },
+                        {
+                            "name": "API Key Inválida (API_KEY_INVALID)",
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"response\": 403,\n    \"message\": \"Acceso denegado. API key inválida.\",\n    \"code_message\": \"API_KEY_INVALID\",\n    \"trivia\": []\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Validar Respuesta de Trivia",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"5512345678\",\n    \"question_id\": 12,\n    \"answer_id\": 34\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/trivia/validate?_format=json",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "trivia",
+                                "validate"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                }
+                            ]
+                        },
+                        "description": "Valida la respuesta de trivia de un usuario.\n\n**POST** `/api/corona-michelop/trivia/validate`\n\n### Parámetros Body (JSON):\n| Campo | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| phone | string | ✅ | Teléfono del usuario |\n| question_id | integer | ✅ | ID de la pregunta |\n| answer_id | integer | ✅ | ID de la respuesta seleccionada |\n\n### Respuestas:\n- **200** `CORRECT_ANSWER` (response: 4) → Respuesta correcta ✅\n- **200** `INCORRECT_ANSWER` (response: 3) → Respuesta incorrecta ❌\n- **200** `NO_VALID_ATTEMPT` (response: 2) → Sin intento válido\n- **200** `MISSING_PARAMS` (response: 1) → Faltan parámetros\n- **200** `USER_NOT_FOUND` (response: 1) → Usuario no encontrado\n- **200** `GENERAL_ERROR` (response: 1) → Error general\n- **200** `EXCEPTION` (response: 1) → Excepción no controlada\n- **403** `API_KEY_INVALID` (response: 403) → API key inválida"
+                    },
+                    "response": [
+                        {
+                            "name": "Respuesta Correcta (CORRECT_ANSWER)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 4,\n    \"message\": \"Respuesta correcta.\",\n    \"code_message\": \"CORRECT_ANSWER\"\n}"
+                        },
+                        {
+                            "name": "Respuesta Incorrecta (INCORRECT_ANSWER)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 3,\n    \"message\": \"Respuesta incorrecta.\",\n    \"code_message\": \"INCORRECT_ANSWER\"\n}"
+                        },
+                        {
+                            "name": "Sin Intento Válido (NO_VALID_ATTEMPT)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 2,\n    \"message\": \"El usuario no tiene un intento válido en la trivia.\",\n    \"code_message\": \"NO_VALID_ATTEMPT\"\n}"
+                        },
+                        {
+                            "name": "Faltan Parámetros (MISSING_PARAMS)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: Faltan parámetros obligatorios (phone, question_id, answer_id).\",\n    \"code_message\": \"MISSING_PARAMS\"\n}"
+                        },
+                        {
+                            "name": "Usuario No Encontrado (USER_NOT_FOUND)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: Usuario no encontrado.\",\n    \"code_message\": \"USER_NOT_FOUND\"\n}"
+                        },
+                        {
+                            "name": "API Key Inválida (API_KEY_INVALID)",
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"response\": 403,\n    \"message\": \"Acceso denegado. API key inválida.\",\n    \"code_message\": \"API_KEY_INVALID\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Validar Trivia y Obtener Premio",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"5512345678\",\n    \"question_id\": 12,\n    \"answer_id\": 34\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelob/trivia/validate-and-prize?_format=json",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelob",
+                                "trivia",
+                                "validate-and-prize"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                }
+                            ]
+                        },
+                        "description": "Valida la respuesta de trivia de un usuario y, si es correcta, evalúa y asigna el premio de forma inmediata en una sola petición.\n\n**POST** `/api/corona-michelob/trivia/validate-and-prize`\n\n### Parámetros Body (JSON):\n| Campo | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| phone | string | ✅ | Teléfono del usuario |\n| question_id | integer | ✅ | ID de la pregunta |\n| answer_id | integer | ✅ | ID de la respuesta seleccionada |\n\n### Respuestas:\n- **200** `PRIZE_ASSIGNED` (response: 2 o 3) → Respuesta correcta y premio ganado\n- **200** `NO_PRIZE_WON` (response: 4) → Respuesta correcta pero sin suerte/premio\n- **200** `NO_PRIZE_ELIGIBLE` (response: 1) → Respuesta correcta pero sin inventario/elegibilidad\n- **200** `INCORRECT_ANSWER` (response: 3) → Respuesta incorrecta\n- **200** `NO_VALID_ATTEMPT` (response: 2) → Sin intento válido\n- **200** `MISSING_PARAMS` (response: 1) → Faltan parámetros\n- **200** `USER_NOT_FOUND` (response: 1) → Usuario no encontrado\n- **200** `GENERAL_ERROR` (response: 1) → Error general\n- **500** `EXCEPTION` (response: 1) → Excepción no controlada\n- **403** `API_KEY_INVALID` (response: 403) → API key inválida"
+                    },
+                    "response": [
+                        {
+                            "name": "Trivia Correcta y Premio Asignado (PRIZE_ASSIGNED)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"trivia_response\": 4,\n    \"trivia_message\": \"Respuesta correcta.\",\n    \"trivia_code_message\": \"CORRECT_ANSWER\",\n    \"prize_response\": 2,\n    \"prize_message\": \"Éxito\",\n    \"prize_code_message\": \"PRIZE_ASSIGNED\",\n    \"type\": \"sixpack\",\n    \"phone\": \"5212345678\",\n    \"prize\": [\n        {\n            \"prize_id\": \"123\",\n            \"name\": \"Sixpack de Corona\",\n            \"type\": \"sixpack\",\n            \"category\": \"TADA\"\n        }\n    ],\n    \"response\": 2\n}"
+                        },
+                        {
+                            "name": "Trivia Correcta pero No Ganó (NO_PRIZE_WON)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"trivia_response\": 4,\n    \"trivia_message\": \"Respuesta correcta.\",\n    \"trivia_code_message\": \"CORRECT_ANSWER\",\n    \"prize_response\": 4,\n    \"prize_message\": \"El usuario no obtuvo ningún premio en esta ocasión.\",\n    \"prize_code_message\": \"NO_PRIZE_WON\",\n    \"phone\": \"5212345678\",\n    \"prize\": [],\n    \"response\": 4\n}"
+                        },
+                        {
+                            "name": "Respuesta Incorrecta (INCORRECT_ANSWER)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 3,\n    \"message\": \"Respuesta incorrecta.\",\n    \"code_message\": \"INCORRECT_ANSWER\"\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Premios",
+            "description": "Endpoints relacionados con premios, redención y consulta.",
+            "item": [
+                {
+                    "name": "Obtener Premio del Usuario",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/user/prize?_format=json&phone=5512345678&code=ABC123XYZ",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "user",
+                                "prize"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                },
+                                {
+                                    "key": "phone",
+                                    "value": "5512345678",
+                                    "description": "(Requerido) Teléfono del usuario. Alias: telefono"
+                                },
+                                {
+                                    "key": "code",
+                                    "value": "ABC123XYZ",
+                                    "description": "(Opcional) Código redimido. Alias: codigo"
+                                }
+                            ]
+                        },
+                        "description": "Obtiene y evalúa el premio asignado a un usuario tras completar la trivia.\n\n**GET** `/api/corona-michelop/user/prize`\n\n### Parámetros Query:\n| Param | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| phone / telefono | string | ✅ | Teléfono del usuario |\n| code / codigo | string | ❌ | Código redimido |\n\n### Respuestas:\n- **200** `PRIZE_ASSIGNED` (response: 2) → Premio mayor/default asignado\n- **200** `PRIZE_ASSIGNED` (response: 3) → Premio consolación asignado\n- **200** `NO_PRIZE_WON` (response: 4) → Sin premio (sin inventario/cobertura)\n- **200** `NO_PRIZE_ELIGIBLE` (response: 1) → Error / Usuario sin trivia completada\n- **400** `MISSING_PHONE` (response: 1) → Falta parámetro phone\n- **403** `API_KEY_INVALID` (response: 403) → API key inválida\n- **404** `USER_NOT_FOUND` (response: 1) → Usuario no encontrado\n- **500** `EXCEPTION` (response: 1) → Excepción no controlada"
+                    },
+                    "response": [
+                        {
+                            "name": "Premio Mayor Asignado (PRIZE_ASSIGNED)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 2,\n    \"message\": \"Éxito\",\n    \"code_message\": \"PRIZE_ASSIGNED\",\n    \"phone\": \"5512345678\",\n    \"prize\": [\n        {\n            \"name\": \"Six Pack de Corona\",\n            \"type\": \"sixpack\",\n            \"category\": \"TADA\"\n        }\n    ]\n}"
+                        },
+                        {
+                            "name": "Premio Consolación (PRIZE_ASSIGNED)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 3,\n    \"message\": \"Éxito\",\n    \"code_message\": \"PRIZE_ASSIGNED\",\n    \"phone\": \"5512345678\",\n    \"prize\": [\n        {\n            \"name\": \"Cupón de Descuento\",\n            \"type\": \"consolacion\",\n            \"category\": \"TADA\"\n        }\n    ]\n}"
+                        },
+                        {
+                            "name": "Sin Premio (NO_PRIZE_WON)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 4,\n    \"message\": \"El usuario no obtuvo ningún premio en esta ocasión.\",\n    \"code_message\": \"NO_PRIZE_WON\",\n    \"phone\": \"5512345678\",\n    \"prize\": []\n}"
+                        },
+                        {
+                            "name": "Error - Sin Trivia Completada (NO_PRIZE_ELIGIBLE)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: No es posible asignar un premio debido a que el usuario no tiene trivia pendiente ganada o está incompleto.\",\n    \"code_message\": \"NO_PRIZE_ELIGIBLE\"\n}"
+                        },
+                        {
+                            "name": "Falta Parámetro Phone (MISSING_PHONE)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: Falta el parámetro \\\"phone\\\" o \\\"telefono\\\".\",\n    \"code_message\": \"MISSING_PHONE\"\n}"
+                        },
+                        {
+                            "name": "API Key Inválida (API_KEY_INVALID)",
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"response\": 403,\n    \"message\": \"Acceso denegado. API key inválida.\",\n    \"code_message\": \"API_KEY_INVALID\"\n}"
+                        },
+                        {
+                            "name": "Usuario No Encontrado (USER_NOT_FOUND)",
+                            "status": "Not Found",
+                            "code": 404,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: Usuario no encontrado.\",\n    \"code_message\": \"USER_NOT_FOUND\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Confirmar Redención de Premio",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"ABC123XYZ\",\n    \"redeemed_at\": \"2026-03-03T14:30:00Z\",\n    \"prize_id\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/prize/confirm?_format=json",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "prize",
+                                "confirm"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                }
+                            ]
+                        },
+                        "description": "Confirma la redención de un premio por parte de un usuario.\n\n**POST** `/api/corona-michelop/prize/confirm`\n\n### Parámetros Body (JSON):\n| Campo | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| phone | string | ✅ | Teléfono del usuario |\n| code | string | ✅ | Código redimido |\n| redeemed_at | string | ✅ | Fecha/hora ISO 8601 de redención |\n| prize_id | integer | ✅ | ID del premio ganado (cruce de seguridad) |\n\n### Respuestas:\n- **200** `PRIZE_REDEEMED` → Premio redimido exitosamente\n- **200** `ALREADY_REDEEMED` → El premio ya había sido redimido\n- **400** `MISSING_PARAMS` → Faltan parámetros\n- **400** `PRIZE_ID_MISMATCH` → prize_id no coincide\n- **403** `API_KEY_INVALID` → API key inválida\n- **404** `USER_NOT_FOUND` → Usuario no encontrado\n- **404** `CODE_NOT_FOUND` → Registro de código no encontrado para este usuario\n- **404** `PRIZE_NOT_FOUND` → Sin premio asociado a este código/usuario\n- **500** `INTERNAL_ERROR` → Error interno"
+                    },
+                    "response": [
+                        {
+                            "name": "Premio Redimido Exitosamente (PRIZE_REDEEMED)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"status\": true,\n    \"message\": \"Premio redimido exitosamente.\",\n    \"code_message\": \"PRIZE_REDEEMED\"\n}"
+                        },
+                        {
+                            "name": "Premio Ya Redimido (ALREADY_REDEEMED)",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"status\": true,\n    \"message\": \"El premio ya había sido redimido.\",\n    \"code_message\": \"ALREADY_REDEEMED\"\n}"
+                        },
+                        {
+                            "name": "Faltan Parámetros (MISSING_PARAMS)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"Faltan parámetros requeridos (phone, code, redeemed_at, prize_id).\",\n    \"code_message\": \"MISSING_PARAMS\"\n}"
+                        },
+                        {
+                            "name": "Prize ID No Coincide (PRIZE_ID_MISMATCH)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"El prize_id proporcionado no coincide con el premio ganado por el usuario.\",\n    \"code_message\": \"PRIZE_ID_MISMATCH\"\n}"
+                        },
+                        {
+                            "name": "API Key Inválida (API_KEY_INVALID)",
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"Acceso denegado. API key inválida.\",\n    \"code_message\": \"API_KEY_INVALID\"\n}"
+                        },
+                        {
+                            "name": "Usuario No Encontrado (USER_NOT_FOUND)",
+                            "status": "Not Found",
+                            "code": 404,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"Usuario no encontrado.\",\n    \"code_message\": \"USER_NOT_FOUND\"\n}"
+                        },
+                        {
+                            "name": "Código No Encontrado (CODE_NOT_FOUND)",
+                            "status": "Not Found",
+                            "code": 404,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"Registro de código no encontrado para este usuario.\",\n    \"code_message\": \"CODE_NOT_FOUND\"\n}"
+                        },
+                        {
+                            "name": "Premio No Encontrado (PRIZE_NOT_FOUND)",
+                            "status": "Not Found",
+                            "code": 404,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"No se encontró un premio asociado a este código/usuario.\",\n    \"code_message\": \"PRIZE_NOT_FOUND\"\n}"
+                        },
+                        {
+                            "name": "Error Interno (INTERNAL_ERROR)",
+                            "status": "Internal Server Error",
+                            "code": 500,
+                            "body": "{\n    \"status\": false,\n    \"message\": \"Error interno procesando la redención.\",\n    \"code_message\": \"INTERNAL_ERROR\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Obtener Código de Redención Externo (Modelorama)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"ABC123XYZ\",\n    \"prize_id\": \"prz_789\",\n    \"redemption_channel\": \"modelorama\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/prize/redeem-external?_format=json",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "prize",
+                                "redeem-external"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                }
+                            ]
+                        },
+                        "description": "Obtiene un código de redención desde un proveedor externo (Modelorama/Oxxo).\n\n**POST** `/api/corona-michelop/prize/redeem-external`\n\n### Parámetros Body (JSON):\n| Campo | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| phone | string | ✅ | Teléfono del usuario |\n| code | string | ✅ | Código participado |\n| prize_id | string | ✅ | ID del premio |\n| redemption_channel | string | ✅ | Canal: `modelorama` o `oxxo` |\n\n### Respuestas:\n- **200** QR Code de Modelorama / Barcode de Oxxo\n- **400** `MISSING_PARAMS` — Faltan parámetros\n- **400** `INVALID_CHANNEL` — Canal inválido\n- **403** `API_KEY_INVALID` — API key inválida\n- **500** `EXCEPTION` — Error interno"
+                    },
+                    "response": [
+                        {
+                            "name": "Éxito - QR Modelorama",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"prize_id\": \"prz_789\",\n    \"redemption_channel\": \"modelorama\",\n    \"redemption_type\": \"qr_code\",\n    \"redemption_data\": \"https://modelorama.example.com/redeem/ABC123XYZ\",\n    \"redemption_image_url\": \"https://api.corona.example.com/qr/ABC123XYZ.png\"\n}"
+                        },
+                        {
+                            "name": "Faltan Parámetros (MISSING_PARAMS)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: Faltan parámetros obligatorios (phone, code, prize_id, redemption_channel).\",\n    \"code_message\": \"MISSING_PARAMS\"\n}"
+                        },
+                        {
+                            "name": "Canal Inválido (INVALID_CHANNEL)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: redemption_channel no válido. Debe ser \\\"modelorama\\\" u \\\"oxxo\\\".\",\n    \"code_message\": \"INVALID_CHANNEL\"\n}"
+                        },
+                        {
+                            "name": "API Key Inválida (API_KEY_INVALID)",
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"response\": 403,\n    \"message\": \"Acceso denegado. API key inválida.\",\n    \"code_message\": \"API_KEY_INVALID\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Obtener Código de Redención Externo (Oxxo)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"5512345678\",\n    \"code\": \"ABC123XYZ\",\n    \"prize_id\": \"prz_789\",\n    \"redemption_channel\": \"oxxo\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/prize/redeem-external?_format=json",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "prize",
+                                "redeem-external"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                }
+                            ]
+                        },
+                        "description": "Misma URL que Modelorama pero con canal oxxo para obtener código de barras."
+                    },
+                    "response": [
+                        {
+                            "name": "Éxito - Barcode Oxxo",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"prize_id\": \"prz_789\",\n    \"redemption_channel\": \"oxxo\",\n    \"redemption_type\": \"barcode\",\n    \"redemption_data\": \"7501234567890\",\n    \"redemption_image_url\": \"https://api.corona.example.com/barcode/7501234567890.png\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Listar Códigos y Premios del Usuario",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/user/prizes?_format=json&phone=5512345678",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "user",
+                                "prizes"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                },
+                                {
+                                    "key": "phone",
+                                    "value": "5512345678",
+                                    "description": "(Requerido) Teléfono del usuario"
+                                }
+                            ]
+                        },
+                        "description": "Obtiene todos los códigos redimidos y premios asociados de un usuario.\n\n**GET** `/api/corona-michelop/user/prizes`\n\n### Parámetros Query:\n| Param | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| phone | string | ✅ | Teléfono del usuario |\n\n### Respuestas:\n- **200** Listado con códigos y premios\n- **400** `MISSING_PHONE` — Falta parámetro phone\n- **403** `API_KEY_INVALID` — API key inválida\n- **404** `USER_NOT_FOUND` — Usuario no encontrado\n- **500** `EXCEPTION` — Error interno"
+                    },
+                    "response": [
+                        {
+                            "name": "Listado Exitoso",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"phone\": \"5512345678\",\n    \"redeemed_codes\": [\n        {\n            \"code\": \"ABC123XYZ\",\n            \"prize_id\": \"prz_123\",\n            \"prize_name\": \"Sixpack Modelo\",\n            \"prize_type\": \"default\",\n            \"code_status\": \"burned\",\n            \"prize_status\": \"redeemed\",\n            \"burned_at\": \"2026-02-10T14:00:00Z\",\n            \"redeemed_at\": \"2026-02-10T14:30:00Z\"\n        },\n        {\n            \"code\": \"XYZ987ABC\",\n            \"prize_id\": null,\n            \"prize_name\": null,\n            \"prize_type\": null,\n            \"code_status\": \"burned\",\n            \"prize_status\": \"none\",\n            \"burned_at\": \"2026-02-12T10:00:00Z\",\n            \"redeemed_at\": null\n        },\n        {\n            \"code\": \"ASSIGNED123\",\n            \"prize_id\": \"prz_456\",\n            \"prize_name\": \"Cup\\u00f3n de Descuento\",\n            \"prize_type\": \"consolacion\",\n            \"code_status\": \"burned\",\n            \"prize_status\": \"assigned\",\n            \"burned_at\": \"2026-02-15T12:00:00Z\",\n            \"redeemed_at\": null\n        },\n        {\n            \"code\": \"EXPIRED123\",\n            \"prize_id\": \"prz_789\",\n            \"prize_name\": \"Sixpack Modelo\",\n            \"prize_type\": \"default\",\n            \"code_status\": \"burned\",\n            \"prize_status\": \"expired\",\n            \"burned_at\": \"2026-01-10T14:00:00Z\",\n            \"redeemed_at\": null\n        }\n    ]\n}"
+                        },
+                        {
+                            "name": "Falta Parámetro Phone (MISSING_PHONE)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: Falta el parámetro \\\"phone\\\".\",\n    \"code_message\": \"MISSING_PHONE\"\n}"
+                        },
+                        {
+                            "name": "API Key Inválida (API_KEY_INVALID)",
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"response\": 403,\n    \"message\": \"Acceso denegado. API key inválida.\",\n    \"code_message\": \"API_KEY_INVALID\"\n}"
+                        },
+                        {
+                            "name": "Usuario No Encontrado (USER_NOT_FOUND)",
+                            "status": "Not Found",
+                            "code": 404,
+                            "body": "{\n    \"response\": 1,\n    \"message\": \"Error: Usuario no encontrado.\",\n    \"code_message\": \"USER_NOT_FOUND\"\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Tiendas",
+            "description": "Endpoints relacionados con tiendas participantes.",
+            "item": [
+                {
+                    "name": "Listar Tiendas Cercanas (por Lat/Lng)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/stores?_format=json&lat=19.4128&lng=-99.1735&radius_km=5&channel=modelorama",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "stores"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                },
+                                {
+                                    "key": "lat",
+                                    "value": "19.4128",
+                                    "description": "(Requerido*) Latitud"
+                                },
+                                {
+                                    "key": "lng",
+                                    "value": "-99.1735",
+                                    "description": "(Requerido*) Longitud"
+                                },
+                                {
+                                    "key": "radius_km",
+                                    "value": "5",
+                                    "description": "(Opcional) Radio en km. Default: 5"
+                                },
+                                {
+                                    "key": "channel",
+                                    "value": "modelorama",
+                                    "description": "(Opcional) Filtro por canal: modelorama, oxxo, o vacío para todos"
+                                }
+                            ]
+                        },
+                        "description": "Lista tiendas participantes cercanas a una ubicación dada por coordenadas.\n\n**GET** `/api/corona-michelop/stores`\n\n### Parámetros Query:\n| Param | Tipo | Requerido | Descripción |\n|-------|------|-----------|-------------|\n| lat | float | ✅* | Latitud |\n| lng | float | ✅* | Longitud |\n| address | string | ✅* | Dirección textual (alternativa a lat/lng) |\n| radius_km | float | ❌ | Radio de búsqueda en km (default: 5) |\n| channel | string | ❌ | Filtro: modelorama, oxxo, o vacío |\n\n*Se requiere (lat + lng) O (address)\n\n### Respuestas:\n- **200** Listado de tiendas cercanas\n- **400** `MISSING_LOCATION` — Faltan lat/lng o address\n- **403** `API_KEY_INVALID` — API key inválida\n- **404** `GEOCODE_FAILED` — No se pudo geocodificar la dirección\n- **500** `MAPS_KEY_MISSING` — Google Maps API key no configurada\n- **500** `GEOCODE_ERROR` — Error conectando con servicio de geocodificación\n- **500** `EXCEPTION` — Error interno"
+                    },
+                    "response": [
+                        {
+                            "name": "Tiendas Encontradas",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"stores\": [\n        {\n            \"store_id\": \"str_001\",\n            \"name\": \"Modelorama Condesa\",\n            \"channel\": \"modelorama\",\n            \"address\": \"Av. Tamaulipas 95, Condesa, CDMX\",\n            \"lat\": 19.4128,\n            \"lng\": -99.1735,\n            \"distance_km\": 1.2\n        },\n        {\n            \"store_id\": \"str_002\",\n            \"name\": \"Modelorama Roma Norte\",\n            \"channel\": \"modelorama\",\n            \"address\": \"Calle Durango 230, Roma Norte, CDMX\",\n            \"lat\": 19.4195,\n            \"lng\": -99.168,\n            \"distance_km\": 2.1\n        }\n    ]\n}"
+                        },
+                        {
+                            "name": "Faltan Parámetros (MISSING_LOCATION)",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "body": "{\n    \"error\": \"Bad Request\",\n    \"message\": \"Either lat/lng or address must be provided.\",\n    \"code_message\": \"MISSING_LOCATION\"\n}"
+                        },
+                        {
+                            "name": "API Key Inválida (API_KEY_INVALID)",
+                            "status": "Forbidden",
+                            "code": 403,
+                            "body": "{\n    \"error\": \"Forbidden\",\n    \"message\": \"Acceso denegado. API key inválida.\",\n    \"code_message\": \"API_KEY_INVALID\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Listar Tiendas Cercanas (por Dirección)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "api-key",
+                                "value": "{{api_key}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/corona-michelop/stores?_format=json&address=Av. Reforma 222, CDMX&radius_km=10",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "corona-michelop",
+                                "stores"
+                            ],
+                            "query": [
+                                {
+                                    "key": "_format",
+                                    "value": "json"
+                                },
+                                {
+                                    "key": "address",
+                                    "value": "Av. Reforma 222, CDMX",
+                                    "description": "(Requerido*) Dirección textual (se geocodifica con Google Maps)"
+                                },
+                                {
+                                    "key": "radius_km",
+                                    "value": "10",
+                                    "description": "(Opcional) Radio en km"
+                                }
+                            ]
+                        },
+                        "description": "Busca tiendas cercanas por dirección textual (usa Google Maps Geocoding API internamente).\n\n**GET** `/api/corona-michelop/stores`\n\nMismo endpoint que la búsqueda por coordenadas pero usando `address` en lugar de `lat`/`lng`.\n\n### Respuestas:\n- **200** Listado de tiendas cercanas\n- **404** `GEOCODE_FAILED` — Dirección no encontrada\n- **500** `GEOCODE_ERROR` — Error en servicio de geocodificación"
+                    },
+                    "response": [
+                        {
+                            "name": "Dirección Geocodificada - Tiendas Encontradas",
+                            "status": "OK",
+                            "code": 200,
+                            "body": "{\n    \"stores\": [\n        {\n            \"store_id\": \"str_005\",\n            \"name\": \"Oxxo Reforma\",\n            \"channel\": \"oxxo\",\n            \"address\": \"Paseo de la Reforma 250, CDMX\",\n            \"lat\": 19.4326,\n            \"lng\": -99.1512,\n            \"distance_km\": 0.5\n        }\n    ]\n}"
+                        },
+                        {
+                            "name": "Dirección No Encontrada (GEOCODE_FAILED)",
+                            "status": "Not Found",
+                            "code": 404,
+                            "body": "{\n    \"error\": \"Not Found\",\n    \"message\": \"Could not geocode the provided address.\",\n    \"code_message\": \"GEOCODE_FAILED\"\n}"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

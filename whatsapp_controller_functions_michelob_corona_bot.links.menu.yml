@@ -1,0 +1,63 @@
+whatsapp_controller_functions_michelob_corona_bot.menuadmin:
+  title: 'Michelop Corona Bot'
+  description: 'Panel principal del bot'
+  route_name: whatsapp_controller_functions_michelob_corona_bot.menuadmin
+  parent: system.admin
+  weight: -20
+
+whatsapp_controller_functions_michelob_corona_bot.user_admin:
+  title: 'Gestión de Usuarios'
+  description: 'Administrar usuarios'
+  route_name: whatsapp_controller_functions_michelob_corona_bot.user_admin
+  parent: whatsapp_controller_functions_michelob_corona_bot.menuadmin
+  weight: 8
+
+whatsapp_controller_functions_michelob_corona_bot.prize_list:
+  title: 'Gestión de Premios'
+  description: 'Administrar premios y franjas horarias'
+  route_name: whatsapp_controller_functions_michelob_corona_bot.prize_list
+  parent: whatsapp_controller_functions_michelob_corona_bot.menuadmin
+  weight: 9
+
+whatsapp_controller_functions_michelob_corona_bot.store_list:
+  title: 'Gestión de Tiendas'
+  description: 'Administrar tiendas (Modelorama, Oxxo)'
+  route_name: whatsapp_controller_functions_michelob_corona_bot.store_list
+  parent: whatsapp_controller_functions_michelob_corona_bot.menuadmin
+  weight: 10
+
+whatsapp_controller_functions_michelob_corona_bot.upload_csv_codes:
+  title: 'Carga de Códigos'
+  description: 'Carga de Códigos'
+  route_name: whatsapp_controller_functions_michelob_corona_bot.upload_csv_codes
+  parent: whatsapp_controller_functions_michelob_corona_bot.menuadmin
+  weight: 10
+
+whatsapp_controller_functions_michelob_corona_bot.city_postalcode_coverage:
+  title: 'Configurar Ciudades, Codigos Postales, Coberturas'
+  description: 'Configurar Ciudades, Codigos Postales, Coberturas'
+  route_name: whatsapp_controller_functions_michelob_corona_bot.city_postalcode_coverage
+  parent: whatsapp_controller_functions_michelob_corona_bot.menuadmin
+  weight: 11
+
+whatsapp_controller_functions_michelob_corona_bot.config_general:
+  title: 'Configuraciones Generales'
+  description: 'Accede a la configuración'
+  route_name: whatsapp_controller_functions_michelob_corona_bot.config_general
+  parent: whatsapp_controller_functions_michelob_corona_bot.menuadmin
+  weight: 12
+
+
+whatsapp_controller_functions_michelob_corona_bot.config_zendesk:
+  title: 'Configuración Zendesk'
+  description: 'Credenciales y webhook para la integración con Zendesk'
+  route_name: whatsapp_controller_functions_michelob_corona_bot.config_zendesk
+  parent: whatsapp_controller_functions_michelob_corona_bot.menuadmin
+  weight: 13
+
+whatsapp_controller_functions_michelob_corona_bot.config_endpoint_copy:
+  title: 'Copy de Endpoints'
+  description: 'Administrar los textos/mensajes de respuesta de los endpoints API'
+  route_name: whatsapp_controller_functions_michelob_corona_bot.config_endpoint_copy
+  parent: whatsapp_controller_functions_michelob_corona_bot.menuadmin
+  weight: 14

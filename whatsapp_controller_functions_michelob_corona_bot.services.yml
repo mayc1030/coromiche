@@ -1,0 +1,104 @@
+services:
+  whatsapp_controller_functions_michelob_corona_bot.repository:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\AppRepository
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.user:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\UserService
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.citypostal:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\CityPostalCodeCoverage
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.citypostalfilter:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\CityPostalCodeCoverageService
+    public: true
+
+
+  whatsapp_controller_functions_michelob_corona_bot.userlimits:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\UserLimitsService
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.code:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\CodeService
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.trivia_service:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\TriviaService
+    arguments:
+      - '@entity_type.manager'
+      - '@database'
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.prize:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\PrizeService
+    arguments:
+      - '@database'
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.prize_slot:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\PrizeSlotService
+    arguments:
+      - '@database'
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.prize_import:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\PrizeImportService
+    arguments:
+      - '@database'
+      - '@whatsapp_controller_functions_michelob_corona_bot.prize'
+      - '@whatsapp_controller_functions_michelob_corona_bot.prize_slot'
+      - '@logger.factory'
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.bees_coupon:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\BeesCouponService
+    arguments:
+      - '@http_client'
+      - '@logger.factory'
+      - '@config.factory'
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.user_participation:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\UserParticipationService
+    arguments:
+      - '@database'
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.zendesk:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\ZendeskService
+    arguments:
+      - '@http_client'
+      - '@logger.factory'
+      - '@config.factory'
+      - '@database'
+  whatsapp_controller_functions_michelob_corona_bot.grand_prize_challenge:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\GrandPrizeChallengeService
+    arguments:
+      - '@config.factory'
+      - '@whatsapp_controller_functions_michelob_corona_bot.user_participation'
+      - '@entity_type.manager'
+      - '@whatsapp_controller_functions_michelob_corona_bot.trivia_service'
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.multichannel_redemption:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\MultichannelRedemptionService
+    arguments:
+      - '@database'
+      - '@config.factory'
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.store:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\StoreService
+    arguments:
+      - '@database'
+    public: true
+
+  whatsapp_controller_functions_michelob_corona_bot.store_import:
+    class: Drupal\whatsapp_controller_functions_michelob_corona_bot\Service\StoreImportService
+    arguments:
+      - '@database'
+      - '@whatsapp_controller_functions_michelob_corona_bot.store'
+      - '@logger.channel.default'
+    public: true
